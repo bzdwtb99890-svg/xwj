@@ -1,0 +1,13 @@
+{
+  "name": "ps-sp-link",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local Photoshop and Substance Painter link bridge",
+  "type": "module",
+  "scripts": {
+    "bridge": "node bridge/server.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.19.0"
+  }
+}

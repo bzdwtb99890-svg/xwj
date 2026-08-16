@@ -1,0 +1,25 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>PS–SP Link</title>
+    <style>
+      body { background: #323232; color: #eee; font: 13px system-ui; margin: 12px; }
+      label, input, button { box-sizing: border-box; display: block; width: 100%; }
+      input, button { margin: 5px 0 12px; padding: 7px; }
+      #status { min-height: 2.5em; color: #9ac7ff; }
+      small { color: #aaa; display: block; line-height: 1.45; }
+    </style>
+  </head>
+  <body>
+    <label>Project ID<input id="project-id" value="untitled"></label>
+    <button id="connect">Connect</button>
+    <button id="lock" disabled>Edit in Photoshop</button>
+    <button id="publish" disabled>Publish active layer metadata</button>
+    <button id="unlock" disabled>Release writer lock</button>
+    <p id="status">Disconnected</p>
+    <small>This spike sends layer metadata only. It will not replace a Painter
+      layer with a PSD composite.</small>
+    <script src="js/main.js"></script>
+  </body>
+</html>
