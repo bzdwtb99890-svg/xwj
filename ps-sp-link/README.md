@@ -45,13 +45,29 @@ curl http://127.0.0.1:38991/health
 
 ## Install the application plugins
 
-1. Load `photoshop-uxp/` with Adobe UXP Developer Tool. Start the bridge, enter
-   the same project ID in both tools, then choose **Edit in Photoshop**.
-2. Copy `substance-painter-plugin/` into Painter's Python plugins directory,
-   restart Painter, and open **PS–SP Link** from the Plugins menu.
-3. With Painter not holding the writer lock, publish a `layer-pixels` event
-   that points at a readable local PNG. Painter imports it as a project texture
-   and assigns it to a managed BaseColor Fill layer.
+### Photoshop — no UXP Developer Tool
+
+1. Close Photoshop.
+2. Double-click `安装Photoshop面板.bat`. It copies the CEP panel to your
+   per-user Adobe extensions folder and enables the required per-user
+   `PlayerDebugMode` setting. It does not require administrator rights.
+3. Restart Photoshop completely, then open **Window > Extensions (Legacy) >
+   PS–SP Link**.
+4. Start the bridge, enter a project ID, select a PSD layer, and click
+   **Connect** then **Edit in Photoshop**.
+
+The CEP panel is an unsigned local extension. Windows Defender or a managed
+company device may block the installer; it only writes to `%APPDATA%\Adobe\CEP`
+and the current-user Adobe registry keys. Review
+`install-photoshop-cep.ps1` before running it if required.
+
+### Substance Painter
+
+1. Copy `substance-painter-plugin/` into Painter's Python plugins directory.
+2. Restart Painter and enable **PS–SP Link** in Painter's plugin manager.
+3. Use the same project ID as Photoshop. With Painter not holding the writer
+   lock, a `layer-pixels` event pointing to a readable local PNG imports that
+   image as a managed BaseColor Fill layer.
 
 Both applications must run on the same machine. The bridge only accepts loopback
 connections and transfers file paths, not image bytes.

@@ -1,5 +1,3 @@
-const { app, action } = require('photoshop')
-
 const projectInput = document.querySelector('#project-id')
 const connectButton = document.querySelector('#connect')
 const lockButton = document.querySelector('#lock')
@@ -19,52 +17,60 @@ function setStatus(text) {
   status.textContent = text
 }
 
-function send(type, extra = {}) {
-  socket.send(JSON.stringify({ type, projectId: projectId(), source: 'photoshop', ...extra }))
+function send(type, extra) {
+  socket.send(JSON.stringify(Object.assign(
+    { type, projectId: projectId(), source: 'photoshop' },
+    extra || {}
+  )))
 }
 
 function updateButtons() {
-  const connected = socket?.readyState === WebSocket.OPEN
+  const connected = socket && socket.readyState === WebSocket.OPEN
   const isWriter = writer === 'photoshop'
   lockButton.disabled = !connected || Boolean(writer && !isWriter)
   publishButton.disabled = !isWriter
   unlockButton.disabled = !isWriter
 }
 
-function activeLayerDescriptor() {
-  const document = app.activeDocument
-  const layer = document?.activeLayers?.[0]
-  if (!document || !layer) throw new Error('Open a document and select one layer.')
-  return {
-    id: String(layer.id),
-    name: layer.name,
-    visible: layer.visible,
-    opacity: layer.opacity,
-    blendMode: String(layer.blendMode),
-    documentName: document.title
+function evalHost(script, callback) {
+  if (!window.__adobe_cep__) {
+    callback('{"error":"This panel must run inside Photoshop."}')
+    return
   }
+  window.__adobe_cep__.evalScript(script, callback)
 }
 
 function publishActiveLayer() {
-  try {
-    const node = activeLayerDescriptor()
+  evalHost('PS_SP_LINK.activeLayerMetadata()', (result) => {
+    let node
+    try {
+      node = JSON.parse(result)
+    } catch {
+      setStatus('Photoshop returned invalid layer metadata.')
+      return
+    }
+    if (node.error) {
+      setStatus(node.error)
+      return
+    }
     send('graph', {
       channel: 'BaseColor',
       revision: ++revision,
       graph: {
         version: 1,
         channel: 'BaseColor',
-        nodes: [{ ...node, type: 'pixel', sourceApp: 'photoshop' }]
+        nodes: [Object.assign(node, { type: 'pixel', sourceApp: 'photoshop' })]
       }
     })
     setStatus(`Published metadata for ${node.name}.`)
-  } catch (error) {
-    setStatus(error.message)
-  }
+  })
 }
 
 connectButton.addEventListener('click', () => {
-  if (!projectId()) return setStatus('Project ID is required.')
+  if (!projectId()) {
+    setStatus('Project ID is required.')
+    return
+  }
   socket = new WebSocket('ws://127.0.0.1:38991')
   socket.addEventListener('open', () => {
     send('hello')
@@ -92,10 +98,3 @@ connectButton.addEventListener('click', () => {
 lockButton.addEventListener('click', () => send('lock'))
 unlockButton.addEventListener('click', () => send('unlock'))
 publishButton.addEventListener('click', publishActiveLayer)
-
-// This listener is deliberately metadata-only. Raster export is a separate,
-// target-version-verified operation; publishing a PSD composite as a layer would
-// silently corrupt the intended layer mapping.
-action.addNotificationListener(['set', 'make', 'delete', 'move'], () => {
-  if (writer === 'photoshop') setStatus('Document changed. Publish the active managed layer when ready.')
-})
