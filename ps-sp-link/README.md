@@ -31,10 +31,14 @@ documents the same blend/filter limitation.
 
 ## Run the bridge
 
-From the repository root:
+Double-click `启动桥接器.bat`. On first launch it installs the small bridge
+dependency using Node.js/npm, then keeps the bridge window open while you work.
+
+For a terminal-based launch, open a terminal in this folder and run:
 
 ```bash
-npm run ps-sp-link:bridge
+npm install --omit=dev
+npm run bridge
 ```
 
 Health check:
